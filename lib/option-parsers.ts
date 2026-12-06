@@ -3,11 +3,7 @@ import {
   NOTICE_TYPE_DEFAULT_PRESENCE_AND_ORDERING,
 } from './options.js';
 import { COLUMN_TYPE, NOTICE_TYPE } from './types.js';
-import {
-  EMOJI_CONFIGS,
-  EMOJI_CONFIG_ERROR,
-  RESERVED_EMOJIS,
-} from './emojis.js';
+import { EMOJI_CONFIGS, RESERVED_EMOJIS } from './emojis.js';
 import type { Plugin, ConfigEmojis, GenerateOptions } from './types.js';
 
 /** Parse the options, check for errors, and set defaults. */
@@ -54,10 +50,14 @@ export function parseConfigEmojiOptions(
             );
           }
 
-          if (RESERVED_EMOJIS.includes(emoji)) {
-            throw new Error(
-              `Cannot specify reserved emoji ${EMOJI_CONFIG_ERROR}.`,
-            );
+          // Default config emojis are allowed even if they are also used as a
+          // reserved marker (e.g. `❗` for error/errors is also the emoji for
+          // the "problem" rule type).
+          if (
+            RESERVED_EMOJIS.includes(emoji) &&
+            !Object.values(EMOJI_CONFIGS).includes(emoji)
+          ) {
+            throw new Error(`Cannot specify reserved emoji ${emoji}.`);
           }
 
           return [{ config, emoji }];
